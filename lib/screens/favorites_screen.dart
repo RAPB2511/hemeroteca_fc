@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/favorites_services.dart';
 import '../styles/app_styles.dart';
 
+// Listo los elementos guardados con filtros por tipo, escucho cambios en tiempo real y muestro un aviso breve cuando está vacío.
 enum _FavFilter { all, league, competition, team }
 
 class FavoritesScreen extends StatefulWidget {
@@ -12,6 +13,7 @@ class FavoritesScreen extends StatefulWidget {
   State<FavoritesScreen> createState() => _FavoritesScreenState();
 }
 
+// Suscribo la pantalla a FavoritesService para refrescar automáticamente la lista cuando cambia algún favorito desde cualquier otra vista.
 class _FavoritesScreenState extends State<FavoritesScreen> {
   _FavFilter _selectedFilter = _FavFilter.all;
 
@@ -19,6 +21,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   void initState() {
     super.initState();
     FavoritesService.instance.addListener(_onFavoritesChanged);
+    FavoritesService.instance.loadFavorites();
   }
 
   @override
@@ -33,34 +36,18 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     }
   }
 
-  List<dynamic> _itemsForFilter() {
+  List<FavoriteItem> _itemsForFilter() {
     final service = FavoritesService.instance;
-    try {
-      final dynamic dyn = service;
-      switch (_selectedFilter) {
-        case _FavFilter.all:
-          if (dyn.allFavorites is List) {
-            return List<dynamic>.from(dyn.allFavorites as List);
-          }
-          break;
-        case _FavFilter.league:
-          if (dyn.leagues is List) {
-            return List<dynamic>.from(dyn.leagues as List);
-          }
-          break;
-        case _FavFilter.competition:
-          if (dyn.competitions is List) {
-            return List<dynamic>.from(dyn.competitions as List);
-          }
-          break;
-        case _FavFilter.team:
-          if (dyn.teams is List) {
-            return List<dynamic>.from(dyn.teams as List);
-          }
-          break;
-      }
-    } catch (_) {}
-    return const <dynamic>[];
+    switch (_selectedFilter) {
+      case _FavFilter.all:
+        return service.items;
+      case _FavFilter.league:
+        return service.byType(FavoriteType.league);
+      case _FavFilter.competition:
+        return service.byType(FavoriteType.competition);
+      case _FavFilter.team:
+        return service.byType(FavoriteType.team);
+    }
   }
 
   @override
@@ -74,10 +61,11 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         children: [
           _buildFilterChips(items.length),
           Expanded(
+            // Muestro un mensaje breve y directo cuando no hay favoritos en el filtro activo para mantener la pantalla limpia.
             child: items.isEmpty
                 ? const Center(
                     child: Text(
-                      'Todavía no tienes favoritos',
+                      'Todavía no tienes favoritos.',
                       style: AppStyles.subtitleStyle,
                     ),
                   )
@@ -88,7 +76,21 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       final item = items[index];
                       return Card(
                         color: const Color(0xFFF4F9FF),
-                        child: ListTile(title: Text(item.toString())),
+                        child: ListTile(
+                          title: Text(item.title),
+                          subtitle:
+                              item.subtitle != null && item.subtitle!.isNotEmpty
+                              ? Text(item.subtitle!)
+                              : null,
+                          trailing: IconButton(
+                            icon: const Icon(
+                              Icons.favorite,
+                              color: AppStyles.royalBlue,
+                            ),
+                            onPressed: () =>
+                                FavoritesService.instance.toggleFavorite(item),
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -98,6 +100,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     );
   }
 
+  // Implemento filtros por tipo de favorito y un contador visible para navegar rápido entre lo guardado sin saturar la interfaz.
   Widget _buildFilterChips(int totalCount) {
     return Container(
       color: const Color(0xFFDCEBFF),
@@ -143,7 +146,3 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     );
   }
 }
-// Suscribo la pantalla a FavoritesService para refrescar automáticamente la lista cuando cambia algún favorito desde cualquier otra vista.
-// Implemento filtros por tipo de favorito y un contador visible para navegar rápido entre lo guardado sin saturar la interfaz.
-// Muestro un mensaje breve y directo ("Todavía no tienes favoritos.") cuando no hay elementos en el filtro activo para mantener la pantalla limpia.
-// Listo los elementos guardados con filtros por tipo, escucho cambios en tiempo real y muestro un aviso breve cuando está vacío.

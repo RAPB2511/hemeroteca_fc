@@ -20,6 +20,7 @@ class _LeagueSection {
     required this.rank,
     required this.matches,
     this.logoUrl,
+    this.slug,
   });
 
   final String keyId;
@@ -28,6 +29,7 @@ class _LeagueSection {
   final int rank;
   final List<Match> matches;
   String? logoUrl;
+  final String? slug;
 }
 
 class CountriesScreen extends StatefulWidget {
@@ -50,7 +52,6 @@ class _CountriesScreenState extends State<CountriesScreen> {
 
   List<Match> _matches = [];
   List<CountryGroup> _countries = [];
-  final Set<String> _favLeagues = <String>{};
 
   static String _isoDate(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -71,6 +72,7 @@ class _CountriesScreenState extends State<CountriesScreen> {
   void initState() {
     super.initState();
     FavoritesService.instance.addListener(_refresh);
+    FavoritesService.instance.loadFavorites();
     _load();
   }
 
@@ -142,7 +144,7 @@ class _CountriesScreenState extends State<CountriesScreen> {
   }
 
   bool _isLowerOrYouthCategory(String comp, String slug) {
-    final text = ' ${'$comp $slug'.toLowerCase()} ';
+    final text = ' ${'$comp$slug'.toLowerCase()} ';
     const blockedTokens = <String>[
       'primavera',
       'u20',
@@ -240,7 +242,7 @@ class _CountriesScreenState extends State<CountriesScreen> {
         continue;
       }
 
-      final key = '$country|$comp';
+      final key = '$country\vert{}$comp';
       final section = map.putIfAbsent(
         key,
         () => _LeagueSection(
@@ -250,6 +252,7 @@ class _CountriesScreenState extends State<CountriesScreen> {
           rank: rank,
           matches: <Match>[],
           logoUrl: m.competitionLogo,
+          slug: slug,
         ),
       );
       section.logoUrl ??= m.competitionLogo;
@@ -264,6 +267,18 @@ class _CountriesScreenState extends State<CountriesScreen> {
     }
     list.sort((a, b) => a.rank.compareTo(b.rank));
     return list;
+  }
+
+  void _toggleLeagueFavorite(_LeagueSection s) {
+    FavoritesService.instance.toggleFavorite(
+      FavoriteItem(
+        id: s.keyId,
+        type: FavoriteType.league,
+        title: s.compName,
+        subtitle: s.countryName,
+        slug: s.slug,
+      ),
+    );
   }
 
   @override
@@ -374,6 +389,8 @@ class _CountriesScreenState extends State<CountriesScreen> {
   }
 
   Widget _buildMatchesTab(List<_LeagueSection> top5) {
+    final favs = FavoritesService.instance;
+
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
@@ -383,24 +400,11 @@ class _CountriesScreenState extends State<CountriesScreen> {
             countryName: s.countryName,
             competitionLogo: s.logoUrl,
             matches: s.matches,
-            isFavorite: _favLeagues.contains(s.keyId),
-            onToggleFavorite: () => setState(() {
-              _favLeagues.contains(s.keyId)
-                  ? _favLeagues.remove(s.keyId)
-                  : _favLeagues.add(s.keyId);
-            }),
+            isFavorite: favs.isFavorite(FavoriteType.league, s.keyId),
+            onToggleFavorite: () => _toggleLeagueFavorite(s),
             isLiveChecker: _isLive,
           ),
-        MatchesExploreSections(
-          countries: _countries,
-          favLeagues: _favLeagues,
-          onToggleFavLeague: (key) => setState(() {
-            _favLeagues.contains(key)
-                ? _favLeagues.remove(key)
-                : _favLeagues.add(key);
-          }),
-          isLiveChecker: _isLive,
-        ),
+        MatchesExploreSections(countries: _countries, isLiveChecker: _isLive),
       ],
     );
   }

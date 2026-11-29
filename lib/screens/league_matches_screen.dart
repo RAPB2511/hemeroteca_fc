@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/competition_group.dart';
 import '../models/match.dart';
+import '../services/favorites_services.dart';
 import '../services/football_api_service.dart';
 import '../styles/app_styles.dart';
 import '../widgets/league_matches_card.dart';
@@ -28,14 +29,28 @@ class _LeagueMatchesScreenState extends State<LeagueMatchesScreen> {
   late List<Match> _matches = List<Match>.from(widget.competition.matches);
   bool _loading = false;
   String? _error;
-  bool _isFavorite = false;
+
+  String get _favId =>
+      '${widget.competition.country}|${widget.competition.name}';
 
   @override
   void initState() {
     super.initState();
+    FavoritesService.instance.addListener(_refresh);
+    FavoritesService.instance.loadFavorites();
     if (_matches.isEmpty && widget.competition.slug.trim().isNotEmpty) {
       _loadCompetitionMatches();
     }
+  }
+
+  @override
+  void dispose() {
+    FavoritesService.instance.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _loadCompetitionMatches() async {
@@ -88,8 +103,25 @@ class _LeagueMatchesScreenState extends State<LeagueMatchesScreen> {
     return min.isNotEmpty && m.homeScore != null && m.awayScore != null;
   }
 
+  void _toggleFavorite() {
+    FavoritesService.instance.toggleFavorite(
+      FavoriteItem(
+        id: _favId,
+        type: FavoriteType.league,
+        title: widget.competition.name,
+        subtitle: widget.competition.country,
+        slug: widget.competition.slug,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isFav = FavoritesService.instance.isFavorite(
+      FavoriteType.league,
+      _favId,
+    );
+
     return Scaffold(
       backgroundColor: const Color(0xFFEAF3FF),
       appBar: AppBar(
@@ -125,9 +157,8 @@ class _LeagueMatchesScreenState extends State<LeagueMatchesScreen> {
                   countryName: widget.competition.country,
                   competitionLogo: widget.competition.logo,
                   matches: _matches,
-                  isFavorite: _isFavorite,
-                  onToggleFavorite: () =>
-                      setState(() => _isFavorite = !_isFavorite),
+                  isFavorite: isFav,
+                  onToggleFavorite: _toggleFavorite,
                   isLiveChecker: _isLive,
                 ),
               ],
