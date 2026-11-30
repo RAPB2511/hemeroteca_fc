@@ -34,6 +34,70 @@ class LeagueMatchesCard extends StatelessWidget {
         s.contains('full time');
   }
 
+  DateTime _lastSundayOfMonth(int year, int month) {
+    final lastDay = DateTime.utc(year, month + 1, 0);
+    final offsetFromSunday = lastDay.weekday % 7;
+    return DateTime.utc(year, month, lastDay.day - offsetFromSunday, 1);
+  }
+
+  int _spainOffsetHours(DateTime utcDate) {
+    final utc = utcDate.isUtc ? utcDate : utcDate.toUtc();
+    final dstStart = _lastSundayOfMonth(utc.year, 3);
+    final dstEnd = _lastSundayOfMonth(utc.year, 10);
+    final isDst = !utc.isBefore(dstStart) && utc.isBefore(dstEnd);
+    return isDst ? 2 : 1;
+  }
+
+  String _formatSpainHm(DateTime utcDate) {
+    final utc = utcDate.isUtc ? utcDate : utcDate.toUtc();
+    final spainTime = utc.add(Duration(hours: _spainOffsetHours(utc)));
+    final hh = spainTime.hour.toString().padLeft(2, '0');
+    final mm = spainTime.minute.toString().padLeft(2, '0');
+    return '$hh:$mm';
+  }
+
+  String? _formatKickoffTime(String? rawTime) {
+    final value = (rawTime ?? '').trim();
+    if (value.isEmpty) return null;
+
+    final parsedDate = DateTime.tryParse(value);
+    if (parsedDate != null) {
+      final hasTimezone =
+          value.endsWith('Z') ||
+          value.endsWith('z') ||
+          RegExp(r'[+-]\d{2}:?\d{2}$').hasMatch(value);
+      final utcDate = hasTimezone
+          ? parsedDate.toUtc()
+          : DateTime.utc(
+              parsedDate.year,
+              parsedDate.month,
+              parsedDate.day,
+              parsedDate.hour,
+              parsedDate.minute,
+              parsedDate.second,
+            );
+      return _formatSpainHm(utcDate);
+    }
+
+    final hmMatch = RegExp(r'^(\d{1,2}):(\d{2})(?::\d{2})?$').firstMatch(value);
+    if (hmMatch != null) {
+      final hh = int.tryParse(hmMatch.group(1)!);
+      final mm = int.tryParse(hmMatch.group(2)!);
+      if (hh != null &&
+          mm != null &&
+          hh >= 0 &&
+          hh < 24 &&
+          mm >= 0 &&
+          mm < 60) {
+        final now = DateTime.now().toUtc();
+        final utcKickoff = DateTime.utc(now.year, now.month, now.day, hh, mm);
+        return _formatSpainHm(utcKickoff);
+      }
+    }
+
+    return null;
+  }
+
   String _leftStatusLabel(Match m, bool isLive) {
     if (isLive) {
       final rawMin = (m.liveMinute ?? '').trim();
@@ -43,6 +107,10 @@ class LeagueMatchesCard extends StatelessWidget {
       return 'VIVO';
     }
     if (_isFinished(m)) return 'FT';
+
+    final formattedTime = _formatKickoffTime(m.time);
+    if (formattedTime != null) return formattedTime;
+
     final raw = (m.statusText ?? m.status ?? '').trim();
     if (raw.toLowerCase() == 'not started' || raw.toLowerCase() == 'ns') {
       return '-';
@@ -209,7 +277,7 @@ class LeagueMatchesCard extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: 42,
+                  width: 48,
                   child: Text(
                     _leftStatusLabel(m, isLive),
                     textAlign: TextAlign.center,
@@ -270,3 +338,4 @@ class LeagueMatchesCard extends StatelessWidget {
 // Recibo competitionLogo de forma opcional para mostrar el logo de la competición en la cabecera cuando esté disponible, con fallback al icono de trofeo si no hay URL o falla la red.
 // Refuerzo la identidad visual de Hemeroteca FC con cabecera en azul fuerte y filas en azul claro para distinguir cada competición y sus partidos.
 // Aplico estilos, ganador en negrita y tono oscuro, perdedor en gris apagado sin negrita, ambos en gris apagado sin negrita en empate, y marcador en rojo cuando está en vivo.
+// Convierto la hora UTC de la API a la hora oficial de España peninsular (UTC+1 / UTC+2) para que la hora del partido no dependa del offset del emulador.

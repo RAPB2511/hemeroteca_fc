@@ -82,6 +82,6 @@ class CompetitionsScreen extends StatelessWidget {
     );
   }
 }
-// Propago competitionLogo desde la competición hacia LeagueMatchesCard para mantener coherencia visual en todas las pantallas donde se listan partidos.
+// Uso el competitionLogo desde la competición hacia LeagueMatchesCard para mantener coherencia visual en todas las pantallas donde se listan partidos.
 // Mantengo CompetitionsScreen y LeagueMatchesScreen separadas para conservar la navegación por país y competición de forma modular.
 // Muestro las competiciones disponibles de un país con su logo y número de partidos para entrar directo a cada torneo.
