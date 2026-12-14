@@ -1,0 +1,161 @@
+{
+  "@@locale": "ca",
+  "appTitle": "Hemeroteca FC",
+  "@appTitle": {
+    "description": "Títol de l'aplicació"
+  },
+  "navHome": "Inici",
+  "@navHome": {
+    "description": "Etiqueta de la pestanya d'inici"
+  },
+  "navFavorites": "Preferits",
+  "@navFavorites": {
+    "description": "Etiqueta de la pestanya de preferits"
+  },
+  "navQuiz": "Quiz",
+  "@navQuiz": {
+    "description": "Etiqueta de la pestanya de quiz"
+  },
+  "rankingTitle": "Rànquing",
+  "@rankingTitle": {
+    "description": "Títol de la pantalla de rànquing"
+  },
+  "noRankingResults": "Encara no hi ha resultats",
+  "@noRankingResults": {
+    "description": "Missatge quan el rànquing està buit"
+  },
+  "guestBadge": "Convidat",
+  "@guestBadge": {
+    "description": "Etiqueta per a usuaris convidats"
+  },
+  "pointsLabel": "{points} pts",
+  "@pointsLabel": {
+    "description": "Etiqueta de puntuació",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "correctCount": "Encerts: {correct}/{total}",
+  "@correctCount": {
+    "description": "Comptador de respostes encertades",
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nicknameDialogTitle": "Àlies per al rànquing",
+  "@nicknameDialogTitle": {
+    "description": "Títol del diàleg per canviar l'àlies"
+  },
+  "nicknameHint": "Ex. mochifc",
+  "@nicknameHint": {
+    "description": "Text d'ajuda per al camp d'àlies"
+  },
+  "cancel": "Cancel·lar",
+  "@cancel": {
+    "description": "Botó cancel·lar"
+  },
+  "save": "Desar",
+  "@save": {
+    "description": "Botó desar"
+  },
+  "language": "Idioma",
+  "@language": {
+    "description": "Etiqueta de selecció d'idioma"
+  },
+  "systemLanguage": "Idioma del sistema",
+  "@systemLanguage": {
+    "description": "Opció per utilitzar l'idioma del dispositiu"
+  },
+  "favoritesEmpty": "Encara no tens preferits.",
+  "@favoritesEmpty": {
+    "description": "Missatge quan no hi ha preferits desats"
+  },
+  "filterAll": "Tots ({count})",
+  "@filterAll": {
+    "description": "Filtre per mostrar tots els preferits",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterLeague": "Lliga",
+  "@filterLeague": {
+    "description": "Filtre de tipus lliga"
+  },
+  "filterCompetition": "Competició",
+  "@filterCompetition": {
+    "description": "Filtre de tipus competició"
+  },
+  "filterTeam": "Equip",
+  "@filterTeam": {
+    "description": "Filtre de tipus equip"
+  },
+  "tabMatches": "Partits",
+  "@tabMatches": {
+    "description": "Pestanya de partits"
+  },
+  "tabChampionships": "Campionats",
+  "@tabChampionships": {
+    "description": "Pestanya de campionats"
+  },
+  "todayLabel": "Avui",
+  "@todayLabel": {
+    "description": "Etiqueta per a la data d'avui"
+  },
+  "yesterdayLabel": "Ahir",
+  "@yesterdayLabel": {
+    "description": "Etiqueta per a la data d'ahir"
+  },
+  "tomorrowLabel": "Demà",
+  "@tomorrowLabel": {
+    "description": "Etiqueta per a la data de demà"
+  },
+  "searchHint": "Cerca equip, lliga o país...",
+  "@searchHint": {
+    "description": "Text d'ajuda al cercador"
+  },
+  "competitionsCount": "{count} campionats",
+  "@competitionsCount": {
+    "description": "Nombre de campionats d'un país",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchKickoffTitle": "Comença el partit · {match}",
+  "@matchKickoffTitle": {
+    "description": "Títol d'alerta d'inici de partit",
+    "placeholders": {
+      "match": {
+        "type": "String"
+      }
+    }
+  },
+  "matchGoalTitle": "¡GOL! · {match}",
+  "@matchGoalTitle": {
+    "description": "Títol d'alerta de gol",
+    "placeholders": {
+      "match": {
+        "type": "String"
+      }
+    }
+  },
+  "matchFullTimeTitle": "Final del partit · {match}",
+  "@matchFullTimeTitle": {
+    "description": "Títol d'alerta de final de partit",
+    "placeholders": {
+      "match": {
+        "type": "String"
+      }
+    }
+  }
+}

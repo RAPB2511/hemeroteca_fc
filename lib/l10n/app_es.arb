@@ -1,0 +1,161 @@
+{
+  "@@locale": "es",
+  "appTitle": "Hemeroteca FC",
+  "@appTitle": {
+    "description": "Título de la aplicación"
+  },
+  "navHome": "Inicio",
+  "@navHome": {
+    "description": "Etiqueta de la pestaña de inicio"
+  },
+  "navFavorites": "Favoritos",
+  "@navFavorites": {
+    "description": "Etiqueta de la pestaña de favoritos"
+  },
+  "navQuiz": "Quiz",
+  "@navQuiz": {
+    "description": "Etiqueta de la pestaña de quiz"
+  },
+  "rankingTitle": "Ranking",
+  "@rankingTitle": {
+    "description": "Título de la pantalla de ranking"
+  },
+  "noRankingResults": "Aún no hay resultados",
+  "@noRankingResults": {
+    "description": "Mensaje cuando el ranking está vacío"
+  },
+  "guestBadge": "Invitado",
+  "@guestBadge": {
+    "description": "Etiqueta para usuarios invitados"
+  },
+  "pointsLabel": "{points} pts",
+  "@pointsLabel": {
+    "description": "Etiqueta de puntuación",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "correctCount": "Aciertos: {correct}/{total}",
+  "@correctCount": {
+    "description": "Contador de respuestas correctas",
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nicknameDialogTitle": "Apodo para el ranking",
+  "@nicknameDialogTitle": {
+    "description": "Título del diálogo para cambiar el apodo"
+  },
+  "nicknameHint": "Ej. mochifc",
+  "@nicknameHint": {
+    "description": "Texto de ayuda para el campo de apodo"
+  },
+  "cancel": "Cancelar",
+  "@cancel": {
+    "description": "Botón cancelar"
+  },
+  "save": "Guardar",
+  "@save": {
+    "description": "Botón guardar"
+  },
+  "language": "Idioma",
+  "@language": {
+    "description": "Etiqueta de selección de idioma"
+  },
+  "systemLanguage": "Idioma del sistema",
+  "@systemLanguage": {
+    "description": "Opción para usar el idioma del dispositivo"
+  },
+  "favoritesEmpty": "Todavía no tienes favoritos.",
+  "@favoritesEmpty": {
+    "description": "Mensaje cuando no hay favoritos guardados"
+  },
+  "filterAll": "Todos ({count})",
+  "@filterAll": {
+    "description": "Filtro para mostrar todos los favoritos",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterLeague": "Liga",
+  "@filterLeague": {
+    "description": "Filtro de tipo liga"
+  },
+  "filterCompetition": "Competición",
+  "@filterCompetition": {
+    "description": "Filtro de tipo competición"
+  },
+  "filterTeam": "Equipo",
+  "@filterTeam": {
+    "description": "Filtro de tipo equipo"
+  },
+  "tabMatches": "Partidos",
+  "@tabMatches": {
+    "description": "Pestaña de partidos"
+  },
+  "tabChampionships": "Campeonatos",
+  "@tabChampionships": {
+    "description": "Pestaña de campeonatos"
+  },
+  "todayLabel": "Hoy",
+  "@todayLabel": {
+    "description": "Etiqueta para la fecha de hoy"
+  },
+  "yesterdayLabel": "Ayer",
+  "@yesterdayLabel": {
+    "description": "Etiqueta para la fecha de ayer"
+  },
+  "tomorrowLabel": "Mañana",
+  "@tomorrowLabel": {
+    "description": "Etiqueta para la fecha de mañana"
+  },
+  "searchHint": "Buscar equipo, liga o país...",
+  "@searchHint": {
+    "description": "Texto de ayuda en el buscador"
+  },
+  "competitionsCount": "{count} campeonatos",
+  "@competitionsCount": {
+    "description": "Número de campeonatos de un país",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchKickoffTitle": "Empieza el partido · {match}",
+  "@matchKickoffTitle": {
+    "description": "Título de alerta de inicio de partido",
+    "placeholders": {
+      "match": {
+        "type": "String"
+      }
+    }
+  },
+  "matchGoalTitle": "¡GOL! · {match}",
+  "@matchGoalTitle": {
+    "description": "Título de alerta de gol",
+    "placeholders": {
+      "match": {
+        "type": "String"
+      }
+    }
+  },
+  "matchFullTimeTitle": "Final del partido · {match}",
+  "@matchFullTimeTitle": {
+    "description": "Título de alerta de final de partido",
+    "placeholders": {
+      "match": {
+        "type": "String"
+      }
+    }
+  }
+}

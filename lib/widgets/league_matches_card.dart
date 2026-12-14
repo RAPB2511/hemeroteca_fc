@@ -62,8 +62,7 @@ class LeagueMatchesCard extends StatelessWidget {
 
     final parsedDate = DateTime.tryParse(value);
     if (parsedDate != null) {
-      final hasTimezone =
-          value.endsWith('Z') ||
+      final hasTimezone = value.endsWith('Z') ||
           value.endsWith('z') ||
           RegExp(r'[+-]\d{2}:?\d{2}$').hasMatch(value);
       final utcDate = hasTimezone
@@ -164,9 +163,8 @@ class LeagueMatchesCard extends StatelessWidget {
                 IconButton(
                   icon: Icon(
                     isFavorite ? Icons.favorite : Icons.favorite_border,
-                    color: isFavorite
-                        ? Colors.redAccent.shade100
-                        : Colors.white,
+                    color:
+                        isFavorite ? Colors.redAccent.shade100 : Colors.white,
                   ),
                   tooltip: isFavorite
                       ? 'Quitar liga de favoritos'
@@ -200,12 +198,31 @@ class LeagueMatchesCard extends StatelessWidget {
           width: 22,
           height: 22,
           fit: BoxFit.contain,
-          errorBuilder: (_, _, _) => const Icon(
+          errorBuilder: (_, __, ___) => const Icon(
             Icons.emoji_events,
             size: 16,
             color: AppStyles.royalBlue,
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildTeamBadge(String? logoUrl) {
+    final url = (logoUrl ?? '').trim();
+    if (url.isEmpty) {
+      return Icon(Icons.shield_outlined, size: 17, color: Colors.grey.shade500);
+    }
+    return SizedBox(
+      width: 18,
+      height: 18,
+      child: Image.network(
+        url,
+        width: 18,
+        height: 18,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) =>
+            Icon(Icons.shield_outlined, size: 17, color: Colors.grey.shade500),
       ),
     );
   }
@@ -284,9 +301,8 @@ class LeagueMatchesCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: isLive ? FontWeight.bold : FontWeight.w500,
-                      color: isLive
-                          ? Colors.red.shade700
-                          : Colors.grey.shade700,
+                      color:
+                          isLive ? Colors.red.shade700 : Colors.grey.shade700,
                     ),
                   ),
                 ),
@@ -295,18 +311,34 @@ class LeagueMatchesCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        m.homeTeam,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: teamStyle(won: homeWon),
+                      Row(
+                        children: [
+                          _buildTeamBadge(m.homeLogo),
+                          const SizedBox(width: 7),
+                          Expanded(
+                            child: Text(
+                              m.homeTeam,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: teamStyle(won: homeWon),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        m.awayTeam,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: teamStyle(won: awayWon),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          _buildTeamBadge(m.awayLogo),
+                          const SizedBox(width: 7),
+                          Expanded(
+                            child: Text(
+                              m.awayTeam,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: teamStyle(won: awayWon),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -317,7 +349,7 @@ class LeagueMatchesCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text('${m.homeScore}', style: scoreStyle(won: homeWon)),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 4),
                       Text('${m.awayScore}', style: scoreStyle(won: awayWon)),
                     ],
                   ),
@@ -339,3 +371,4 @@ class LeagueMatchesCard extends StatelessWidget {
 // Refuerzo la identidad visual de Hemeroteca FC con cabecera en azul fuerte y filas en azul claro para distinguir cada competición y sus partidos.
 // Aplico estilos, ganador en negrita y tono oscuro, perdedor en gris apagado sin negrita, ambos en gris apagado sin negrita en empate, y marcador en rojo cuando está en vivo.
 // Convierto la hora UTC de la API a la hora oficial de España peninsular (UTC+1 / UTC+2) para que la hora del partido no dependa del offset del emulador.
+// Muestro los escudos de ambos equipos junto a su nombre con icono de respaldo si falta la imagen o falla su descarga.

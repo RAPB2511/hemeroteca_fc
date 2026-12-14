@@ -1,0 +1,161 @@
+{
+  "@@locale": "en",
+  "appTitle": "Hemeroteca FC",
+  "@appTitle": {
+    "description": "Application title"
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Home tab label"
+  },
+  "navFavorites": "Favorites",
+  "@navFavorites": {
+    "description": "Favorites tab label"
+  },
+  "navQuiz": "Quiz",
+  "@navQuiz": {
+    "description": "Quiz tab label"
+  },
+  "rankingTitle": "Ranking",
+  "@rankingTitle": {
+    "description": "Ranking screen title"
+  },
+  "noRankingResults": "No results yet",
+  "@noRankingResults": {
+    "description": "Message when ranking is empty"
+  },
+  "guestBadge": "Guest",
+  "@guestBadge": {
+    "description": "Label for guest users"
+  },
+  "pointsLabel": "{points} pts",
+  "@pointsLabel": {
+    "description": "Points label",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "correctCount": "Correct: {correct}/{total}",
+  "@correctCount": {
+    "description": "Correct answers counter",
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nicknameDialogTitle": "Ranking nickname",
+  "@nicknameDialogTitle": {
+    "description": "Dialog title to change nickname"
+  },
+  "nicknameHint": "e.g. mochifc",
+  "@nicknameHint": {
+    "description": "Hint text for nickname field"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Cancel button"
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Save button"
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Language selector label"
+  },
+  "systemLanguage": "System language",
+  "@systemLanguage": {
+    "description": "Option to follow device language"
+  },
+  "favoritesEmpty": "You don't have any favorites yet.",
+  "@favoritesEmpty": {
+    "description": "Message when there are no favorites"
+  },
+  "filterAll": "All ({count})",
+  "@filterAll": {
+    "description": "Filter to show all favorites",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterLeague": "League",
+  "@filterLeague": {
+    "description": "League filter chip"
+  },
+  "filterCompetition": "Competition",
+  "@filterCompetition": {
+    "description": "Competition filter chip"
+  },
+  "filterTeam": "Team",
+  "@filterTeam": {
+    "description": "Team filter chip"
+  },
+  "tabMatches": "Matches",
+  "@tabMatches": {
+    "description": "Matches tab"
+  },
+  "tabChampionships": "Competitions",
+  "@tabChampionships": {
+    "description": "Competitions tab"
+  },
+  "todayLabel": "Today",
+  "@todayLabel": {
+    "description": "Label for today"
+  },
+  "yesterdayLabel": "Yesterday",
+  "@yesterdayLabel": {
+    "description": "Label for yesterday"
+  },
+  "tomorrowLabel": "Tomorrow",
+  "@tomorrowLabel": {
+    "description": "Label for tomorrow"
+  },
+  "searchHint": "Search team, league or country...",
+  "@searchHint": {
+    "description": "Search field hint"
+  },
+  "competitionsCount": "{count} competitions",
+  "@competitionsCount": {
+    "description": "Competitions count for a country",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchKickoffTitle": "Kickoff · {match}",
+  "@matchKickoffTitle": {
+    "description": "Kickoff alert title",
+    "placeholders": {
+      "match": {
+        "type": "String"
+      }
+    }
+  },
+  "matchGoalTitle": "GOAL! · {match}",
+  "@matchGoalTitle": {
+    "description": "Goal alert title",
+    "placeholders": {
+      "match": {
+        "type": "String"
+      }
+    }
+  },
+  "matchFullTimeTitle": "Full time · {match}",
+  "@matchFullTimeTitle": {
+    "description": "Full time alert title",
+    "placeholders": {
+      "match": {
+        "type": "String"
+      }
+    }
+  }
+}

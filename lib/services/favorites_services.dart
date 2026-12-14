@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 // Separamos los tipos de favoritos para poder filtrar y mostrar cada uno
-// sin mezclar clubes con selecciones nacionales ni ligas con competiciones.
+// sin mezclar clubes con selecciones nacionales ni competiciones.
 enum FavoriteType { league, competition, team, nationalTeam, country, match }
 
 class FavoriteItem {
@@ -15,6 +15,7 @@ class FavoriteItem {
     required this.title,
     this.subtitle,
     this.slug,
+    this.logoUrl,
   });
 
   final String id;
@@ -22,6 +23,7 @@ class FavoriteItem {
   final String title;
   final String? subtitle;
   final String? slug;
+  final String? logoUrl;
 
   // toJson y fromJson directos para guardar y recuperar la lista en local.
   Map<String, dynamic> toJson() {
@@ -31,6 +33,7 @@ class FavoriteItem {
       'title': title,
       'subtitle': subtitle,
       'slug': slug,
+      'logoUrl': logoUrl,
     };
   }
 
@@ -45,12 +48,15 @@ class FavoriteItem {
       }
     }
 
+    final rawLogo = json['logoUrl'] ?? json['logo_url'] ?? json['imageUrl'];
+
     return FavoriteItem(
       id: (json['id'] ?? '').toString(),
       type: parsedType,
       title: (json['title'] ?? '').toString(),
       subtitle: json['subtitle']?.toString(),
       slug: json['slug']?.toString(),
+      logoUrl: rawLogo?.toString(),
     );
   }
 }
@@ -71,8 +77,55 @@ class FavoritesService extends ChangeNotifier {
     return _items.where((item) => item.type == type).toList();
   }
 
-  // Carga los favoritos guardados en disco para mantenerlos entre sesiones
-  // (en Receptari trabajábamos con datos de sesión/API; aquí persiste en JSON local).
+  // Unifica 'competition' y 'league' bajo la categoría Competiciones
+  // para mantener compatibilidad con favoritos antiguos y evitar redundancia.
+  List<FavoriteItem> byCompetitions() {
+    return _items
+        .where(
+          (item) =>
+              item.type == FavoriteType.competition ||
+              item.type == FavoriteType.league,
+        )
+        .toList();
+  }
+
+  bool _sameCategory(FavoriteType a, FavoriteType b) {
+    if (a == b) return true;
+    final isCompA = a == FavoriteType.league || a == FavoriteType.competition;
+    final isCompB = b == FavoriteType.league || b == FavoriteType.competition;
+    return isCompA && isCompB;
+  }
+
+  String _normalizeTitle(String? title) {
+    return (title ?? '').trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  }
+
+  bool _matchesExisting(
+    FavoriteItem existing, {
+    required FavoriteType type,
+    required String id,
+    String? title,
+  }) {
+    if (!_sameCategory(existing.type, type)) return false;
+
+    final cleanId = id.trim();
+    final existingId = existing.id.trim();
+    if (cleanId.isNotEmpty && existingId.isNotEmpty && existingId == cleanId) {
+      return true;
+    }
+
+    final normTitle = _normalizeTitle(title);
+    final existingTitle = _normalizeTitle(existing.title);
+    if (normTitle.isNotEmpty &&
+        existingTitle.isNotEmpty &&
+        existingTitle == normTitle) {
+      return true;
+    }
+
+    return false;
+  }
+
+  // Carga los favoritos guardados en disco para mantenerlos entre sesiones.
   Future<void> loadFavorites() async {
     if (_loaded) return;
     _loaded = true;
@@ -97,15 +150,22 @@ class FavoritesService extends ChangeNotifier {
     }
   }
 
-  bool isFavorite(FavoriteType type, String id) {
-    return _items.any((item) => item.type == type && item.id == id);
+  bool isFavorite(FavoriteType type, String id, {String? title}) {
+    return _items.any(
+      (item) => _matchesExisting(item, type: type, id: id, title: title),
+    );
   }
 
   Future<void> toggleFavorite(FavoriteItem item) async {
     await loadFavorites();
 
     final index = _items.indexWhere(
-      (existing) => existing.type == item.type && existing.id == item.id,
+      (existing) => _matchesExisting(
+        existing,
+        type: item.type,
+        id: item.id,
+        title: item.title,
+      ),
     );
 
     if (index >= 0) {
@@ -135,6 +195,3 @@ class FavoritesService extends ChangeNotifier {
     }
   }
 }
-// Centralizo la gestión de favoritos en un servicio observable (ChangeNotifier) para que cualquier pantalla o tarjeta reaccione al instante al añadir o quitar favoritos.
-// Separo los favoritos por categoría (ligas, competiciones, equipos, selecciones, países o partidos) y expongo una vista conjunta para poder filtrarlos fácilmente.
-// Mantengo la lógica de favoritos desacoplada de la UI para facilitar la reutilización y evitar duplicar estado entre pantallas.

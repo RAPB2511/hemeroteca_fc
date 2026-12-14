@@ -103,7 +103,9 @@ class _MatchesExploreSectionsState extends State<MatchesExploreSections> {
     required String title,
     required String subtitle,
     String? slug,
+    String? logoUrl,
   }) {
+    final cleanLogo = (logoUrl ?? '').trim();
     FavoritesService.instance.toggleFavorite(
       FavoriteItem(
         id: keyId,
@@ -111,6 +113,7 @@ class _MatchesExploreSectionsState extends State<MatchesExploreSections> {
         title: title,
         subtitle: subtitle,
         slug: slug,
+        logoUrl: cleanLogo.isNotEmpty ? cleanLogo : null,
       ),
     );
   }
@@ -221,6 +224,7 @@ class _MatchesExploreSectionsState extends State<MatchesExploreSections> {
                           title: comp.name,
                           subtitle: 'Internacional',
                           slug: comp.slug,
+                          logoUrl: comp.logo,
                         ),
                         isLiveChecker: widget.isLiveChecker,
                       ),
@@ -304,7 +308,7 @@ class _MatchesExploreSectionsState extends State<MatchesExploreSections> {
                               FootballLocalization.localizeCountry(
                                 country.name,
                               );
-                          final keyId = '$locCountry\vert{}${comp.name}';
+                          final keyId = '$locCountry|${comp.name}';
                           return Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
@@ -324,6 +328,7 @@ class _MatchesExploreSectionsState extends State<MatchesExploreSections> {
                                 title: comp.name,
                                 subtitle: locCountry,
                                 slug: comp.slug,
+                                logoUrl: comp.logo,
                               ),
                               isLiveChecker: widget.isLiveChecker,
                             ),
@@ -375,19 +380,19 @@ class _MatchesExploreSectionsState extends State<MatchesExploreSections> {
                 title: Text(comp.name),
                 subtitle: Text('${comp.matches.length} partidos'),
                 trailing: Icon(
-                  _selectedCompKey == '${country.name}\vert{}${comp.name}'
+                  _selectedCompKey == '${country.name}|${comp.name}'
                       ? Icons.keyboard_arrow_up
                       : Icons.keyboard_arrow_down,
                 ),
                 onTap: () => setState(() {
-                  final key = '${country.name}\vert{}${comp.name}';
+                  final key = '${country.name}|${comp.name}';
                   _selectedCompKey = _selectedCompKey == key ? null : key;
                 }),
               ),
-              if (_selectedCompKey == '${country.name}\vert{}${comp.name}') ...[
+              if (_selectedCompKey == '${country.name}|${comp.name}') ...[
                 Builder(
                   builder: (_) {
-                    final keyId = '$locName\vert{}${comp.name}';
+                    final keyId = '$locName|${comp.name}';
                     return Padding(
                       padding: const EdgeInsets.all(8),
                       child: LeagueMatchesCard(
@@ -401,6 +406,7 @@ class _MatchesExploreSectionsState extends State<MatchesExploreSections> {
                           title: comp.name,
                           subtitle: locName,
                           slug: comp.slug,
+                          logoUrl: comp.logo,
                         ),
                         isLiveChecker: widget.isLiveChecker,
                       ),
@@ -414,5 +420,3 @@ class _MatchesExploreSectionsState extends State<MatchesExploreSections> {
     );
   }
 }
-// Organizo la exploración debajo del Top 5 con Internacional (selecciones), Continentes (continente -> país -> liga/partidos), España (sin amateur), Inglaterra, Francia, Italia, Alemania y el resto de países en orden alfabético.
-// Separo los

@@ -1,10 +1,47 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_ui_localizations/firebase_ui_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:provider/provider.dart';
 
-import 'screens/home_shell_screen.dart';
+import 'firebase_options.dart';
+import 'l10n/app_localizations.dart';
+import 'providers/language_provider.dart';
+import 'screens/splash_screen.dart';
+import 'services/match_push_service.dart';
+import 'services/notifications.dart';
 import 'styles/app_styles.dart';
 
-void main() {
-  runApp(const HemerotecaApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (_) {
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp();
+      }
+    } catch (e) {
+      debugPrint('Error inicializando Firebase: $e');
+    }
+  }
+
+  await NotificationService.instance.init();
+  await NotificationService.instance.requestPermissions();
+  await MatchPushService.instance.init();
+
+  final languageProvider = LanguageProvider();
+  await languageProvider.loadSavedLanguage();
+
+  runApp(
+    ChangeNotifierProvider<LanguageProvider>.value(
+      value: languageProvider,
+      child: const HemerotecaApp(),
+    ),
+  );
 }
 
 class HemerotecaApp extends StatelessWidget {
@@ -12,12 +49,23 @@ class HemerotecaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currentLocale = context.watch<LanguageProvider>().locale;
+
     return MaterialApp(
       title: 'Hemeroteca FC',
       debugShowCheckedModeBanner: false,
+      locale: currentLocale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        FirebaseUILocalizations.delegate,
+      ],
       theme: AppStyles.lightTheme,
-      home: const HomeShellScreen(),
+      themeMode: ThemeMode.light,
+      home: const SplashScreen(),
     );
   }
 }
-// Configuro el tema general de la aplicación y arranco la shell principal de Hemeroteca FC.

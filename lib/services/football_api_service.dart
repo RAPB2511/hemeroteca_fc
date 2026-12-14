@@ -56,10 +56,14 @@ class FootballApiService {
       throw Exception('Respuesta inválida de partidos');
     }
 
-    return (decoded['matches'] as List)
-        .whereType()
-        .map((item) => Match.fromJson(Map<String, dynamic>.from(item)))
-        .toList();
+    final matchesList = decoded['matches'] as List;
+    final result = <Match>[];
+    for (final item in matchesList) {
+      if (item is Map) {
+        result.add(Match.fromJson(Map<String, dynamic>.from(item)));
+      }
+    }
+    return result;
   }
 
   String _uniqueKey(Match m) {
@@ -88,11 +92,9 @@ class FootballApiService {
       }
     }
 
-    // 1) Consulta principal de la fecha seleccionada.
     final daily = await fetchMatches(sport: sport, limit: 250, date: date);
     addAll(daily);
 
-    // 2) Refuerzo en paralelo de las grandes ligas (incluida Bundesliga) para la fecha.
     if (includeFeaturedCompetitions) {
       final futures = _topFiveSlugs.map((slug) async {
         try {
@@ -182,7 +184,7 @@ class FootballApiService {
     return buildCountriesFromMatches(matches);
   }
 
-  Future searchEntities({
+  Future fetchEntities({
     required String query,
     String sport = 'football',
     int limit = 15,
@@ -202,7 +204,7 @@ class FootballApiService {
     if (decoded is! Map) {
       throw Exception('Formato inesperado en búsqueda');
     }
-    return decoded;
+    return Map<String, dynamic>.from(decoded);
   }
 
   Future fetchMatchDetailRaw({
@@ -219,10 +221,6 @@ class FootballApiService {
     if (decoded is! Map) {
       throw Exception('Formato inesperado en detalle');
     }
-    return decoded;
+    return Map<String, dynamic>.from(decoded);
   }
 }
-
-// Combino la consulta diaria con consultas en paralelo de las cinco grandes ligas para evitar que queden partidos fuera por el límite de resultados o por el volumen de categorías menores.
-// Duplico los partidos por id, URL o clave compuesta para no repetir encuentros al mezclar respuestas de distintos endpoints.
-// Aisló cada petición secundaria con try/catch dentro de Future.wait para que si falla una liga puntual no se rompa la carga general.

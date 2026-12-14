@@ -17,7 +17,7 @@ class MatchCard extends StatelessWidget {
       width: 28,
       height: 28,
       fit: BoxFit.contain,
-      errorBuilder: (_, _, _) => Icon(fallbackIcon, size: 28),
+      errorBuilder: (_, __, ___) => Icon(fallbackIcon, size: 28),
     );
   }
 
@@ -73,7 +73,9 @@ class MatchCard extends StatelessWidget {
                   if (statusLabel.isNotEmpty)
                     Text(
                       statusLabel,
-                      style: Theme.of(context).textTheme.labelMedium
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelMedium
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                 ],
@@ -89,7 +91,9 @@ class MatchCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             match.homeTeam,
-                            style: Theme.of(context).textTheme.bodyMedium
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
                                 ?.copyWith(fontWeight: FontWeight.w600),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -101,7 +105,9 @@ class MatchCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     child: Text(
                       _formatScore(),
-                      style: Theme.of(context).textTheme.titleMedium
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleMedium
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -113,7 +119,9 @@ class MatchCard extends StatelessWidget {
                           child: Text(
                             match.awayTeam,
                             textAlign: TextAlign.end,
-                            style: Theme.of(context).textTheme.bodyMedium
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
                                 ?.copyWith(fontWeight: FontWeight.w600),
                             overflow: TextOverflow.ellipsis,
                           ),

@@ -1,27 +1,35 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/favorites_services.dart';
+import '../services/match_push_service.dart';
 import '../styles/app_styles.dart';
+import 'home_shell_screen.dart';
 
-// Listo los elementos guardados con filtros por tipo, escucho cambios en tiempo real y muestro un aviso breve cuando está vacío.
-enum _FavFilter { all, league, competition, team }
+enum _FavFilter { all, competitions, team }
 
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});
 
   @override
-  State<FavoritesScreen> createState() => _FavoritesScreenState();
+  State<FavoritesScreen> createState() => FavoritesScreenState();
 }
 
-// Suscribo la pantalla a FavoritesService para refrescar automáticamente la lista cuando cambia algún favorito desde cualquier otra vista.
-class _FavoritesScreenState extends State<FavoritesScreen> {
+class FavoritesScreenState extends State<FavoritesScreen> {
   _FavFilter _selectedFilter = _FavFilter.all;
+
+  void resetTabState() {
+    if (!mounted) return;
+    if (_selectedFilter != _FavFilter.all) {
+      setState(() => _selectedFilter = _FavFilter.all);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     FavoritesService.instance.addListener(_onFavoritesChanged);
-    FavoritesService.instance.loadFavorites();
+    _loadFavoritesSafe();
   }
 
   @override
@@ -30,10 +38,32 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     super.dispose();
   }
 
+  Future<void> _loadFavoritesSafe() async {
+    try {
+      await FavoritesService.instance.loadFavorites();
+    } catch (e) {
+      debugPrint('Error cargando favoritos en FavoritesScreen: $e');
+    }
+  }
+
   void _onFavoritesChanged() {
     if (mounted) {
       setState(() {});
     }
+  }
+
+  Future<void> _onToggleFavorite(FavoriteItem item) async {
+    final favService = FavoritesService.instance;
+    final willBeFavorite = !favService.isFavorite(
+      item.type,
+      item.id,
+      title: item.title,
+    );
+    await favService.toggleFavorite(item);
+    await MatchPushService.instance.setFavoriteSubscription(
+      item: item,
+      subscribe: willBeFavorite,
+    );
   }
 
   List<FavoriteItem> _itemsForFilter() {
@@ -41,32 +71,72 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     switch (_selectedFilter) {
       case _FavFilter.all:
         return service.items;
-      case _FavFilter.league:
-        return service.byType(FavoriteType.league);
-      case _FavFilter.competition:
-        return service.byType(FavoriteType.competition);
+      case _FavFilter.competitions:
+        return service.byCompetitions();
       case _FavFilter.team:
         return service.byType(FavoriteType.team);
     }
   }
 
+  Widget _fallbackLeading(FavoriteItem item) {
+    final iconData = item.type == FavoriteType.team
+        ? Icons.shield_outlined
+        : Icons.emoji_events_outlined;
+
+    return CircleAvatar(
+      radius: 20,
+      backgroundColor: AppStyles.skyTint,
+      child: Icon(iconData, color: AppStyles.royalBlue, size: 20),
+    );
+  }
+
+  Widget _buildItemLeading(FavoriteItem item) {
+    final url = (item.logoUrl ?? '').trim();
+    if (url.isEmpty) {
+      return _fallbackLeading(item);
+    }
+
+    return SizedBox(
+      width: 40,
+      height: 40,
+      child: Image.network(
+        url,
+        width: 40,
+        height: 40,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => _fallbackLeading(item),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final items = _itemsForFilter();
 
     return Scaffold(
       backgroundColor: const Color(0xFFEAF3FF),
-      appBar: AppBar(title: const Text('Favoritos')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.menu, color: Colors.white),
+          tooltip: 'Abrir menú',
+          onPressed: HomeShellScreen.openDrawer,
+        ),
+        title: Text(l.navFavorites),
+      ),
       body: Column(
         children: [
-          _buildFilterChips(items.length),
+          _buildFilterChips(context, items.length),
           Expanded(
-            // Muestro un mensaje breve y directo cuando no hay favoritos en el filtro activo para mantener la pantalla limpia.
             child: items.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
-                      'Todavía no tienes favoritos.',
-                      style: AppStyles.subtitleStyle,
+                      l.favoritesEmpty,
+                      style: const TextStyle(
+                        color: AppStyles.navyDark,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   )
                 : ListView.builder(
@@ -77,18 +147,27 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       return Card(
                         color: const Color(0xFFF4F9FF),
                         child: ListTile(
-                          title: Text(item.title),
+                          leading: _buildItemLeading(item),
+                          title: Text(
+                            item.title,
+                            style: const TextStyle(
+                              color: AppStyles.navyDark,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           subtitle:
                               item.subtitle != null && item.subtitle!.isNotEmpty
-                              ? Text(item.subtitle!)
-                              : null,
+                                  ? Text(
+                                      item.subtitle!,
+                                      style: AppStyles.subtitleStyle,
+                                    )
+                                  : null,
                           trailing: IconButton(
                             icon: const Icon(
                               Icons.favorite,
                               color: AppStyles.royalBlue,
                             ),
-                            onPressed: () =>
-                                FavoritesService.instance.toggleFavorite(item),
+                            onPressed: () => _onToggleFavorite(item),
                           ),
                         ),
                       );
@@ -100,43 +179,58 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     );
   }
 
-  // Implemento filtros por tipo de favorito y un contador visible para navegar rápido entre lo guardado sin saturar la interfaz.
-  Widget _buildFilterChips(int totalCount) {
+  Widget _chipLabel(String text, bool selected) {
+    return Text(
+      text,
+      style: TextStyle(
+        color: selected ? Colors.white : AppStyles.navyDark,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+
+  Widget _buildFilterChips(BuildContext context, int totalCount) {
+    final l = AppLocalizations.of(context);
+
     return Container(
-      color: const Color(0xFFDCEBFF),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      color: const Color(0xFFEAF3FF),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
             ChoiceChip(
-              label: Text('Todos ($totalCount)'),
+              label: _chipLabel(
+                l.filterAll(totalCount),
+                _selectedFilter == _FavFilter.all,
+              ),
               selected: _selectedFilter == _FavFilter.all,
               selectedColor: AppStyles.royalBlue,
+              backgroundColor: const Color(0xFFF4F9FF),
+              checkmarkColor: Colors.white,
               onSelected: (_) =>
                   setState(() => _selectedFilter = _FavFilter.all),
             ),
             const SizedBox(width: 8),
             ChoiceChip(
-              label: const Text('Liga'),
-              selected: _selectedFilter == _FavFilter.league,
+              label: _chipLabel(
+                'Competiciones',
+                _selectedFilter == _FavFilter.competitions,
+              ),
+              selected: _selectedFilter == _FavFilter.competitions,
               selectedColor: AppStyles.royalBlue,
+              backgroundColor: const Color(0xFFF4F9FF),
+              checkmarkColor: Colors.white,
               onSelected: (_) =>
-                  setState(() => _selectedFilter = _FavFilter.league),
+                  setState(() => _selectedFilter = _FavFilter.competitions),
             ),
             const SizedBox(width: 8),
             ChoiceChip(
-              label: const Text('Competición'),
-              selected: _selectedFilter == _FavFilter.competition,
-              selectedColor: AppStyles.royalBlue,
-              onSelected: (_) =>
-                  setState(() => _selectedFilter = _FavFilter.competition),
-            ),
-            const SizedBox(width: 8),
-            ChoiceChip(
-              label: const Text('Equipo'),
+              label: _chipLabel('Equipos', _selectedFilter == _FavFilter.team),
               selected: _selectedFilter == _FavFilter.team,
               selectedColor: AppStyles.royalBlue,
+              backgroundColor: const Color(0xFFF4F9FF),
+              checkmarkColor: Colors.white,
               onSelected: (_) =>
                   setState(() => _selectedFilter = _FavFilter.team),
             ),

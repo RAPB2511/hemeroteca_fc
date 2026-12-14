@@ -65,6 +65,8 @@ class MatchDetail {
     required this.awayTeam,
     required this.matchUrl,
     this.id,
+    this.homeTeamId,
+    this.awayTeamId,
     this.homeLogo,
     this.awayLogo,
     this.homeScore,
@@ -90,6 +92,8 @@ class MatchDetail {
   final String awayTeam;
   final String matchUrl;
   final String? id;
+  final String? homeTeamId;
+  final String? awayTeamId;
   final String? homeLogo;
   final String? awayLogo;
   final int? homeScore;
@@ -109,6 +113,22 @@ class MatchDetail {
   final List<MatchIncident> incidents;
   final List<MatchPlayer> homeXi;
   final List<MatchPlayer> awayXi;
+
+  static String? _extractTeamId(
+    Map<String, dynamic> source,
+    List<String> keys,
+  ) {
+    for (final key in keys) {
+      final val = source[key];
+      if (val != null) {
+        final str = val.toString().trim();
+        if (str.isNotEmpty && str != 'null') {
+          return str;
+        }
+      }
+    }
+    return null;
+  }
 
   static List<T> _parseItems<T>(
     dynamic rawList,
@@ -139,6 +159,17 @@ class MatchDetail {
     final awayRaw =
         source['away'] ?? source['away_team'] ?? fallbackMatch?.awayTeam;
 
+    final homeIdParsed = _extractTeamId(source, const [
+      'home_id',
+      'home_team_id',
+      'homeTeamId',
+    ]);
+    final awayIdParsed = _extractTeamId(source, const [
+      'away_id',
+      'away_team_id',
+      'awayTeamId',
+    ]);
+
     final homeScoreRaw = source['home_score'] ?? fallbackMatch?.homeScore;
     final awayScoreRaw = source['away_score'] ?? fallbackMatch?.awayScore;
     final homeHtRaw = source['home_ht_score'];
@@ -153,6 +184,8 @@ class MatchDetail {
       awayTeam: (awayRaw ?? 'Equipo visitante').toString(),
       matchUrl: (source['url'] ?? fallbackMatch?.matchUrl ?? '').toString(),
       id: source['id']?.toString(),
+      homeTeamId: homeIdParsed,
+      awayTeamId: awayIdParsed,
       homeLogo: (source['home_logo'] ?? fallbackMatch?.homeLogo)?.toString(),
       awayLogo: (source['away_logo'] ?? fallbackMatch?.awayLogo)?.toString(),
       homeScore: homeScoreRaw is int
