@@ -1,5 +1,4 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:timezone/timezone.dart' as tz;
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -12,11 +11,11 @@ class NotificationService {
 
   static const AndroidNotificationChannel matchAlertsChannel =
       AndroidNotificationChannel(
-        'hemeroteca_match_alerts',
-        'Alertas de partidos favoritos',
-        description: 'Inicio, goles y final de partido de favoritos',
-        importance: Importance.max,
-      );
+    'hemeroteca_match_alerts',
+    'Alertas de partidos favoritos',
+    description: 'Inicio, goles y final de partido de favoritos',
+    importance: Importance.max,
+  );
 
   Future<void> init() async {
     const initializationSettings = InitializationSettings(
@@ -30,35 +29,11 @@ class NotificationService {
 
     await plugin.initialize(initializationSettings);
 
-    final android = plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
+    final android = plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
     if (android != null) {
       await android.createNotificationChannel(matchAlertsChannel);
     }
-  }
-
-  Future<void> scheduleTimer(int seconds, String title) async {
-    const notificationDetails = NotificationDetails(
-      android: AndroidNotificationDetails(
-        'cooking_timer',
-        'Temporitzador de cuina',
-        importance: Importance.max,
-        priority: Priority.high,
-      ),
-    );
-
-    await plugin.zonedSchedule(
-      0,
-      title,
-      null,
-      tz.TZDateTime.now(tz.UTC).add(Duration(seconds: seconds)),
-      notificationDetails,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
-    );
   }
 
   Future<void> showMatchAlert({
@@ -85,24 +60,16 @@ class NotificationService {
   }
 
   Future<void> requestPermissions() async {
-    final android = plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
+    final android = plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
     if (android != null) {
       await android.requestNotificationsPermission();
     }
 
-    final ios = plugin
-        .resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin
-        >();
+    final ios = plugin.resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin>();
     if (ios != null) {
       await ios.requestPermissions(alert: true, sound: true);
     }
-  }
-
-  Future<void> cancelTimer() async {
-    await plugin.cancel(0);
   }
 }
